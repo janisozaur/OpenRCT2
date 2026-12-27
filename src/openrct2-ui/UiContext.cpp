@@ -833,6 +833,19 @@ private:
         SetCursorTrap(Config::Get().general.trapCursor);
         _platformUiContext->SetWindowIcon(_window);
 
+        // The saved window size is only a hint: on platforms where the window size is
+        // dictated by the display surface (e.g. Android), the window is created at the
+        // surface's size and no resize event is ever sent afterwards, so a stale saved
+        // size would stick indefinitely. Prefer the window's actual size.
+        int32_t actualWidth = 0;
+        int32_t actualHeight = 0;
+        SDL_GetWindowSize(_window, &actualWidth, &actualHeight);
+        if (actualWidth > 0 && actualHeight > 0)
+        {
+            width = actualWidth;
+            height = actualHeight;
+        }
+
         // Initialise the surface, palette and draw buffer
         DrawingEngineInit();
         InferDisplayDPI();
