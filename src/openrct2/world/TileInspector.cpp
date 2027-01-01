@@ -145,6 +145,17 @@ namespace OpenRCT2::TileInspector
             return GameActions::Result(
                 GameActions::Status::invalidParameters, STR_ERR_INVALID_PARAMETER, STR_ERR_TILE_ELEMENT_NOT_FOUND);
 
+        // The surface element is always the first element of a tile and forms its foundation,
+        // so it can never be removed. TileElementRemove dereferences the element *before* the
+        // removed one to re-mark the new last element of the tile; removing a tile's only
+        // element (its surface) therefore underflows the tileElements array (heap
+        // out-of-bounds read-modify-write), and removing the surface from a multi-element tile
+        // leaves the tile without a surface. Reject this up front so neither the tile inspector
+        // UI nor a crafted network modifyTile action can reach the unsafe removal.
+        if (tileElement->getType() == TileElementType::surface)
+            return GameActions::Result(
+                GameActions::Status::invalidParameters, STR_CANT_REMOVE_THIS, STR_ERR_INVALID_PARAMETER);
+
         if (isExecuting)
         {
             // Forcefully remove the element

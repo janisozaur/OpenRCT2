@@ -185,6 +185,16 @@ namespace OpenRCT2::Scripting
         if (index < GetNumElements(first))
         {
             auto element = &first[index];
+            // The surface element is the foundation of a tile and can never be removed:
+            // TileElementRemove re-marks the element *before* the removed one as the new
+            // last element of the tile, which underflows the tileElements array on the
+            // first tile of the map (heap out-of-bounds write) and would leave every
+            // other tile without a surface. Same restriction as
+            // TileInspector::RemoveElementAt (tile inspector / network path).
+            if (element->getType() == TileElementType::surface)
+            {
+                return JS_ThrowPlainError(ctx, "The surface element of a tile cannot be removed.");
+            }
             if (element->getType() != TileElementType::largeScenery
                 || element->asLargeScenery()->getEntry()->scrolling_mode == kScrollingModeNone
                 || ScTileElement::GetOtherLargeSceneryElement(coords, element->asLargeScenery()) == nullptr)

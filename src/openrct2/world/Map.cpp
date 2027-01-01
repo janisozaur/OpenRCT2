@@ -975,6 +975,15 @@ namespace OpenRCT2
     }
 
     /**
+     * Forcefully removes an element from a tile's element list, closing the gap.
+     *
+     * PRECONDITION: tileElement must not be the surface element (the first element of
+     * the tile). The `(tileElement - 1)` write below re-marks the element before the
+     * removed one as the new last element of the tile; removing a tile's only element
+     * (its surface) therefore underflows the tileElements array on the first tile of
+     * the map (heap out-of-bounds write) and leaves every other tile without a
+     * surface. Entry points that accept untrusted indices must validate this, e.g.
+     * TileInspector::RemoveElementAt and ScTile::removeElement.
      *
      *  rct2: 0x0068B280
      */
